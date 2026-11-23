@@ -1,0 +1,21 @@
+{
+  "name": "grid-globe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial China UHV / regional-grid globe (Vite + TypeScript + CesiumJS). New repo; not a hydro-lines fork of source. Public data, no keys.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5188 --strictPort --host 127.0.0.1",
+    "build": "tsc && vite build",
+    "preview": "vite preview --port 5188 --host 127.0.0.1",
+    "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning tests/run.ts"
+  },
+  "dependencies": {
+    "cesium": "^1.125.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.6.3",
+    "vite": "^6.0.0"
+  }
+}
