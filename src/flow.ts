@@ -31,6 +31,19 @@ export function dcFlowAngles(model: GridModel): Record<string, number> {
   return out;
 }
 
+/** Compute branch flows from angles. Base is 100 MW (ESTIMATE). Returns MW and overlimit flag. */
+export function branchFlows(model: GridModel, angles: Record<string, number>): Array<{ from: string; to: string; flowMw: number; overLimit: boolean }> {
+  const baseMw = 100; // ESTIMATE base for DC flow calculations
+  return model.branches.map((br) => {
+    const θi = angles[br.from] ?? 0;
+    const θj = angles[br.to] ?? 0;
+    const flowPu = (θi - θj) / br.xPu;
+    const flowMw = flowPu * baseMw;
+    const overLimit = br.limitMw > 0 && Math.abs(flowMw) > br.limitMw;
+    return { from: br.from, to: br.to, flowMw, overLimit };
+  });
+}
+
 function solve(A: number[][], b: number[]): number[] {
   const n = b.length;
   const M = A.map((row, i) => [...row, b[i]]);

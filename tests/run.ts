@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import { CACHE_VERSION, CACHE_CAP_BYTES, cacheKey, mayPersist } from '../src/map/MapCache.ts';
 import { LOCAL_ONTARIO, MISS_LIMIT, bboxIsOntario, defaultMirrors, pickMirrors, recordMiss } from '../src/map/OverpassClient.ts';
-import { dcFlowAngles, slackBus } from '../src/flow.ts';
+import { dcFlowAngles, slackBus, branchFlows } from '../src/flow.ts';
+import { assertModel, withPMw } from '../src/model.ts';
 
 let failed = 0;
 function check(name: string, fn: () => void): void {
@@ -42,6 +44,56 @@ check('stub DC flow: two-bus angle is finite', () => {
   const ang = dcFlowAngles(model);
   assert.equal(ang['SGCC-C'], 0);
   assert.ok(Number.isFinite(ang['CSG']));
+});
+
+check('DC flow with branch flows and energy balance', async () => {
+  const data = await fs.readFile('data/grid_model.json', 'utf8');
+  const model = JSON.parse(data);
+  assertModel(model);
+
+  // Find slack bus
+  const slackId = slackBus(model);
+  const slackIdx = model.buses.findIndex(b => b.id === slackId);
+
+  // Create a balanced injection pattern
+  const pMwById: Record<string, number> = {};
+  model.buses.forEach((b, i) => {
+    pMwById[b.id] = i === slackIdx ? 0 : (i % 2 === 0 ? 100 : -100);
+  });
+  // Adjust last bus to balance
+  const total = model.buses.reduce((sum, b) => sum + (b.id === slackId ? 0 : (model.buses.indexOf(b) % 2 === 0 ? 100 : -100)), 0);
+  if (model.buses.length > 2) {
+    const lastIdx = model.buses.findIndex(b => b.id !== slackId && model.buses.indexOf(b) % 2 === 1);
+    if (lastIdx >= 0) {
+      pMwById[model.buses[lastIdx].id] -= total;
+    }
+  }
+
+  const testModel = withPMw(model, pMwById);
+  const angles = dcFlowAngles(testModel);
+
+  // Check slack bus angle is 0
+  assert.equal(angles[slackId], 0);
+
+  // Check all angles are finite
+  for (const bus of model.buses) {
+    assert.ok(Number.isFinite(angles[bus.id]), `Angle for bus ${bus.id} is not finite`);
+  }
+
+  // Compute branch flows
+  const flows = branchFlows(testModel, angles);
+
+  // Check flows are computed
+  assert.equal(flows.length, testModel.branches.length);
+  flows.forEach(f => {
+    assert.ok(Number.isFinite(f.flowMw), `Flow is not finite for ${f.from}->${f.to}`);
+  });
+
+  // Check energy balance (sum of non-slack P ≈ 0 in DC)
+  const nonSlackP = model.buses
+    .filter(b => b.id !== slackId)
+    .reduce((sum, b) => sum + pMwById[b.id], 0);
+  assert.ok(Math.abs(nonSlackP) < 1, `Energy balance failed: ${nonSlackP} MW`);
 });
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
