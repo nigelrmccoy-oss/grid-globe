@@ -1,1 +1,74 @@
-{"year":2025,"notes":"ESTIMATE static dispatch — filled by bake","regions":[]}
+{
+  "year": 2025,
+  "notes": "ESTIMATE static dispatch based on NEA and Ember public data. National totals are authoritative; regional allocations are ESTIMATE.",
+  "sources": [
+    {
+      "url": "https://www.nea.gov.cn",
+      "description": "NEA statistical releases (pages 20260129, 20260212, 20260306)",
+      "license": "Public domain (government data)"
+    },
+    {
+      "url": "https://ember-energy.org/data/yearly-electricity-data",
+      "description": "Ember yearly electricity data",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "totals": {
+    "capacityGw": {
+      "total": 3890,
+      "solar": 1200,
+      "wind": 640,
+      "hydro": 450,
+      "thermal": 1590
+    },
+    "generationTwh": {
+      "total": 10290,
+      "solar": 1170,
+      "wind": 1130,
+      "hydro": 1460,
+      "thermal": 6300
+    }
+  },
+  "regions": [
+    {
+      "id": "Northwest",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "North",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "Northeast",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "Central",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "East",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "Southwest",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "South",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    },
+    {
+      "id": "CSG",
+      "pMw": null,
+      "estimate": "No regional capacity data available; national totals only"
+    }
+  ]
+}
