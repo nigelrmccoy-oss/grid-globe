@@ -1,1 +1,23 @@
-{"buses":[],"branches":[]}
+{
+  "$comment": "pMw values are placeholders until prompt 08 (static dispatch). Reactances are ESTIMATE.",
+  "buses": [
+    { "id": "Northwest", "slack": true, "pMw": 0 },
+    { "id": "North", "pMw": 0 },
+    { "id": "Northeast", "pMw": 0 },
+    { "id": "Central", "pMw": 0 },
+    { "id": "East", "pMw": 0 },
+    { "id": "Southwest", "pMw": 0 },
+    { "id": "South", "pMw": 0 },
+    { "id": "CSG", "pMw": 0 }
+  ],
+  "branches": [
+    { "from": "Northwest", "to": "North", "xPu": 0.1, "limitMw": 10000 },
+    { "from": "North", "to": "Northeast", "xPu": 0.15, "limitMw": 8000 },
+    { "from": "North", "to": "Central", "xPu": 0.12, "limitMw": 12000 },
+    { "from": "Central", "to": "East", "xPu": 0.1, "limitMw": 15000 },
+    { "from": "Central", "to": "Southwest", "xPu": 0.18, "limitMw": 6000 },
+    { "from": "Southwest", "to": "South", "xPu": 0.14, "limitMw": 9000 },
+    { "from": "South", "to": "CSG", "xPu": 0.11, "limitMw": 11000 },
+    { "from": "East", "to": "CSG", "xPu": 0.13, "limitMw": 7000 }
+  ]
+}
