@@ -1,1 +1,50 @@
-{"type":"FeatureCollection","features":[]}
+{
+  "type": "FeatureCollection",
+  "missing_count": 0,
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Changji–Guquan",
+        "voltage_kv": 1100,
+        "polarity": "DC",
+        "rating_gw": 12,
+        "length_km": null,
+        "length_conflict": [
+          {"km": 3304.7, "source": "CRI"},
+          {"km": 3324, "source": "NS Energy"}
+        ],
+        "in_service": true,
+        "terminals": ["Changji", "Guquan"],
+        "geometry": null,
+        "estimate": true,
+        "notes": "First ±1100 kV UHV DC line",
+        "source": "people.cn/n3/2025/1030/c90000-20383967.html",
+        "sourceUrl": "http://www.people.cn/n3/2025/1030/c90000-20383967.html"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Baihetan–Jiangsu",
+        "voltage_kv": 800,
+        "polarity": "DC",
+        "rating_gw": 8,
+        "length_km": null,
+        "length_conflict": [
+          {"km": 2087, "source": "CRI"},
+          {"km": 2080, "source": "NS Energy"}
+        ],
+        "in_service": true,
+        "terminals": ["Baihetan", "Jiangsu"],
+        "geometry": null,
+        "estimate": true,
+        "notes": "2022 ±800 kV UHV DC line",
+        "source": "people.cn/n3/2025/1030/c90000-20383967.html",
+        "sourceUrl": "http://www.people.cn/n3/2025/1030/c90000-20383967.html"
+      },
+      "geometry": null
+    }
+  ]
+}
