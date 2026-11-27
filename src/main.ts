@@ -35,5 +35,5 @@ document.querySelector('#optBtn')!.addEventListener('click', () => { opt.hidden 
 void bindOptions(opt, cache);
 
 document.querySelector('#foot')!.textContent =
-  `${ODBL_CREDIT} · GEM (CC BY 4.0) · Ember (CC BY) · NEA public releases. See SOURCES.md.`;
+  `© OpenStreetMap contributors · GEM Global Integrated Power Tracker (CC BY 4.0) · Ember (CC BY) · NEA public releases. See SOURCES.md.`;
 void cache; void viewer;
