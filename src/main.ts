@@ -1,7 +1,11 @@
 import * as Cesium from 'cesium';
 import { bindCache } from './map/MapCache.ts';
 import { bindOptions } from './ui/options.ts';
+import { bindDesk } from './ui/desk.ts';
 import { ODBL_CREDIT } from './map/OverpassClient.ts';
+import { loadModel } from './model.ts';
+import { loadDispatch } from './dispatch.ts';
+import { loadCorridors } from './uhv.ts';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
 const cache = bindCache('grid-globe-map');
@@ -33,6 +37,15 @@ viewer.camera.flyTo({
 const opt = document.querySelector<HTMLElement>('#options')!;
 document.querySelector('#optBtn')!.addEventListener('click', () => { opt.hidden = !opt.hidden; });
 void bindOptions(opt, cache);
+
+// Load data and bind desk
+void (async () => {
+  const model = await loadModel();
+  const dispatch = await loadDispatch();
+  const corridors = await loadCorridors();
+  const desk = bindDesk(viewer, model, dispatch, corridors);
+  desk.updateKpi();
+})();
 
 document.querySelector('#foot')!.textContent =
   `© OpenStreetMap contributors · GEM Global Integrated Power Tracker (CC BY 4.0) · Ember (CC BY) · NEA public releases. See SOURCES.md.`;

@@ -28,6 +28,14 @@ html, body, #app { margin: 0; height: 100%; background: var(--bg); color: var(--
 #hud { top: 3rem; left: 0.75rem; }
 #options { top: 3rem; right: 0.75rem; min-width: 16rem; margin-bottom: 3rem; }
 #options[hidden], #hud[hidden] { display: none; }
+
+#faceplate {
+  position: absolute; z-index: 4; background: var(--panel); border: 1px solid var(--line);
+  padding: 1rem; max-width: 24rem; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  color: var(--fg); font-size: 0.85rem;
+}
+#faceplate h3 { margin-top: 0; color: var(--accent); }
+#faceplate button { margin-top: 0.75rem; }
 button {
   background: #21262d; color: var(--fg); border: 1px solid var(--line);
   border-radius: 4px; padding: 0.25rem 0.55rem; cursor: pointer;

@@ -64,7 +64,7 @@ type UhvFeature = {
   geometry: GeoJsonObject | null;
 };
 
-type UhvFc = {
+export type UhvFc = {
   type: 'FeatureCollection';
   missing_count?: number;
   features: UhvFeature[];
