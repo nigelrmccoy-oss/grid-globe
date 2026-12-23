@@ -5,6 +5,8 @@ export type CacheApi = {
   clearMapCache: () => Promise<void>;
 };
 
+export type OverlayId = 'corridors' | 'buses' | 'plants' | 'dispatch';
+
 function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} KB`;
@@ -35,4 +37,47 @@ export function bindOptions(root: HTMLElement, api: CacheApi): () => Promise<voi
   });
   void refresh();
   return refresh;
+}
+
+export function bindOverlayToggles(root: HTMLElement, onToggle: (id: OverlayId, on: boolean) => void): void {
+  const container = document.createElement('div');
+  container.innerHTML = `
+    <h4>Layers</h4>
+    <div class="kpi">
+      <label>
+        <input type="checkbox" id="toggleCorridors" checked>
+        <span>UHV corridors</span>
+      </label>
+    </div>
+    <div class="kpi">
+      <label>
+        <input type="checkbox" id="toggleBuses" checked>
+        <span>Buses</span>
+      </label>
+    </div>
+    <div class="kpi">
+      <label>
+        <input type="checkbox" id="togglePlants" checked>
+        <span>Plants</span>
+      </label>
+    </div>
+    <div class="kpi">
+      <label>
+        <input type="checkbox" id="toggleDispatch" checked>
+        <span>Dispatch</span>
+      </label>
+    </div>
+  `;
+  root.appendChild(container);
+
+  function handleToggle(id: OverlayId, checkbox: HTMLInputElement): void {
+    checkbox.addEventListener('change', () => {
+      onToggle(id, checkbox.checked);
+    });
+  }
+
+  handleToggle('corridors', container.querySelector<HTMLInputElement>('#toggleCorridors')!);
+  handleToggle('buses', container.querySelector<HTMLInputElement>('#toggleBuses')!);
+  handleToggle('plants', container.querySelector<HTMLInputElement>('#togglePlants')!);
+  handleToggle('dispatch', container.querySelector<HTMLInputElement>('#toggleDispatch')!);
 }

@@ -1,6 +1,6 @@
 import * as Cesium from 'cesium';
 import { bindCache } from './map/MapCache.ts';
-import { bindOptions } from './ui/options.ts';
+import { bindOptions, bindOverlayToggles } from './ui/options.ts';
 import { bindDesk } from './ui/desk.ts';
 import { ODBL_CREDIT } from './map/OverpassClient.ts';
 import { loadModel } from './model.ts';
@@ -45,6 +45,36 @@ void (async () => {
   const corridors = await loadCorridors();
   const desk = bindDesk(viewer, model, dispatch, corridors);
   desk.updateKpi();
+
+  // Bind overlay toggles
+  bindOverlayToggles(opt, (id, on) => {
+    const entities = viewer.entities.values;
+    for (const entity of entities) {
+      if (!entity.name) continue;
+
+      let shouldShow = false;
+      switch (id) {
+        case 'corridors':
+          shouldShow = corridors.features.some(f => f.properties.name === entity.name);
+          break;
+        case 'buses':
+          shouldShow = entity.name.startsWith('bus-');
+          break;
+        case 'plants':
+          shouldShow = entity.name.startsWith('plant-');
+          break;
+        case 'dispatch':
+          shouldShow = entity.name.startsWith('dispatch-');
+          break;
+      }
+
+      if (shouldShow) {
+        entity.show = on;
+      }
+    }
+    viewer.scene.requestRender();
+  });
+
   viewer.scene.requestRender();
 })();
 
