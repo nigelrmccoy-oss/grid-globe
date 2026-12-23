@@ -41,12 +41,14 @@ export function bindDesk(
       name: f.properties.name,
       polyline: {
         positions: positions,
-        width: 3,
-        material: Cesium.Color.WHITE.withAlpha(0.7),
+        width: 4,
+        material: Cesium.Color.YELLOW,
+        clampToGround: true,
       },
     });
     corridorEntities.set(f.properties.name, e);
   }
+  viewer.scene.requestRender();
 
   // Faceplate container
   const faceplate = document.createElement('div');
@@ -87,6 +89,32 @@ export function bindDesk(
 
     const angles = { [bus.id]: 0 }; // Simplified for now
     const flows = [{ from: '', to: '', flowMw: 0, overLimit: false }]; // Simplified
+
+    // Draw bus point if coordinates are available
+    if ('lat' in bus && typeof (bus as { lat?: unknown }).lat === 'number' &&
+        'lon' in bus && typeof (bus as { lon?: unknown }).lon === 'number') {
+      const lat = (bus as { lat: number }).lat;
+      const lon = (bus as { lon: number }).lon;
+      viewer.entities.add({
+        name: bus.id,
+        position: Cesium.Cartesian3.fromDegrees(lon, lat),
+        point: {
+          pixelSize: 10,
+          color: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2,
+        },
+        label: {
+          text: bus.id,
+          font: '12px monospace',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          pixelOffset: new Cesium.Cartesian2(0, -15),
+        },
+      });
+      viewer.scene.requestRender();
+    }
 
     faceplate.innerHTML = `
       <h3>Bus ${bus.id}</h3>

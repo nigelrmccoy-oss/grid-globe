@@ -45,6 +45,7 @@ void (async () => {
   const corridors = await loadCorridors();
   const desk = bindDesk(viewer, model, dispatch, corridors);
   desk.updateKpi();
+  viewer.scene.requestRender();
 })();
 
 document.querySelector('#foot')!.textContent =
