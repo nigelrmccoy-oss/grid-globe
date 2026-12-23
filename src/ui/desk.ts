@@ -36,17 +36,29 @@ export function bindDesk(
   const corridorEntities = new Map<string, Cesium.Entity>();
   for (const f of corridors.features) {
     if (!f.geometry || !f.geometry.coordinates) continue;
-    const positions = Cesium.Cartesian3.fromDegreesArrayHeights((f.geometry.coordinates as number[][]).flat());
-    const e = viewer.entities.add({
-      name: f.properties.name,
-      polyline: {
-        positions: positions,
-        width: 4,
-        material: Cesium.Color.YELLOW,
-        clampToGround: true,
-      },
-    });
-    corridorEntities.set(f.properties.name, e);
+
+    // Handle both LineString and MultiLineString
+    const coordinates: number[][] = f.geometry.coordinates as number[][];
+    const lineParts = Array.isArray(coordinates[0]) ? coordinates : [coordinates];
+
+    for (const part of lineParts) {
+      if (part.length < 2) continue;
+
+      const positions = Cesium.Cartesian3.fromDegreesArray(part.flat());
+      const e = viewer.entities.add({
+        name: f.properties.name,
+        polyline: {
+          positions: positions,
+          width: 4,
+          material: Cesium.Color.YELLOW,
+          clampToGround: true,
+        },
+      });
+      // Store the first entity per corridor name
+      if (!corridorEntities.has(f.properties.name)) {
+        corridorEntities.set(f.properties.name, e);
+      }
+    }
   }
   viewer.scene.requestRender();
 
@@ -91,13 +103,11 @@ export function bindDesk(
     const flows = [{ from: '', to: '', flowMw: 0, overLimit: false }]; // Simplified
 
     // Draw bus point if coordinates are available
-    if ('lat' in bus && typeof (bus as { lat?: unknown }).lat === 'number' &&
-        'lon' in bus && typeof (bus as { lon?: unknown }).lon === 'number') {
-      const lat = (bus as { lat: number }).lat;
-      const lon = (bus as { lon: number }).lon;
+    const b2 = bus as typeof bus & { lat?: number; lon?: number };
+    if (typeof b2.lat === 'number' && typeof b2.lon === 'number') {
       viewer.entities.add({
         name: bus.id,
-        position: Cesium.Cartesian3.fromDegrees(lon, lat),
+        position: Cesium.Cartesian3.fromDegrees(b2.lon, b2.lat),
         point: {
           pixelSize: 10,
           color: Cesium.Color.WHITE,
