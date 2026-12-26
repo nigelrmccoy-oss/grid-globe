@@ -6,6 +6,7 @@ import { ODBL_CREDIT } from './map/OverpassClient.ts';
 import { loadModel } from './model.ts';
 import { loadDispatch } from './dispatch.ts';
 import { loadCorridors } from './uhv.ts';
+import { drawPlants, loadPlants } from './plant-layer.ts';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
 const cache = bindCache('grid-globe-map');
@@ -46,7 +47,9 @@ void (async () => {
   const model = await loadModel();
   const dispatch = await loadDispatch();
   const corridors = await loadCorridors();
-  const desk = bindDesk(viewer, model, dispatch, corridors);
+  const plants = await loadPlants();
+  const plantLayer = drawPlants(viewer, plants);
+  const desk = bindDesk(viewer, model, dispatch, corridors, plantLayer);
   desk.updateKpi();
 
   // Bind overlay toggles
@@ -64,8 +67,8 @@ void (async () => {
           shouldShow = entity.name.startsWith('bus-');
           break;
         case 'plants':
-          shouldShow = entity.name.startsWith('plant-');
-          break;
+          plantLayer.setMaster(on);
+          return;
         case 'dispatch':
           shouldShow = entity.name.startsWith('dispatch-');
           break;
@@ -82,5 +85,5 @@ void (async () => {
 })();
 
 document.querySelector('#foot')!.textContent =
-  `© OpenStreetMap contributors · GEM Global Integrated Power Tracker (CC BY 4.0) · Ember (CC BY) · NEA public releases. See SOURCES.md.`;
+  `© OpenStreetMap contributors · China power plants: OSM power=plant (ODbL) · Provinces: Natural Earth (public domain) · GEM Global Integrated Power Tracker (CC BY 4.0) · Ember (CC BY) · NEA public releases. See SOURCES.md.`;
 void cache; void viewer;

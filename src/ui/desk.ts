@@ -3,6 +3,7 @@ import * as Cesium from 'cesium';
 import type { GridModel } from '../flow';
 import type { Dispatch } from '../dispatch';
 import type { UhvFc } from '../uhv';
+import { plantDetailHtml, type PlantLayer } from '../plant-layer.ts';
 
 type Faceplate = {
   type: 'corridor' | 'bus';
@@ -14,7 +15,8 @@ export function bindDesk(
   viewer: Cesium.Viewer,
   model: GridModel,
   dispatch: Dispatch,
-  corridors: UhvFc
+  corridors: UhvFc,
+  plants?: PlantLayer
 ): {
   updateKpi: () => void;
   pickCorridor: (id: string) => void;
@@ -194,7 +196,18 @@ export function bindDesk(
     });
   }
 
-  // Hover tooltip and click faceplate for corridors and buses.
+
+  function pickPlant(id: string): void {
+    const p = plants?.byId.get(id);
+    if (!p) return;
+    faceplate.innerHTML = '<h3>Power plant</h3>' + plantDetailHtml(p) + '<button id="closeFaceplate">Close</button>';
+    faceplate.hidden = false;
+    document.querySelector('#closeFaceplate')!.addEventListener('click', () => {
+      faceplate.hidden = true;
+    });
+  }
+
+  // Hover tooltip and click faceplate for corridors, buses and plants.
   const tip = document.createElement('div');
   tip.id = 'corridorTip';
   tip.hidden = true;
@@ -213,12 +226,17 @@ export function bindDesk(
       const b = model.buses.find(x => 'bus-' + x.id === name) as (typeof model.buses[number] & { representativeCity?: string }) | undefined;
       return b ? '<b>' + b.id + '</b> regional bus<br>' + (b.representativeCity ?? '') + ' · ESTIMATE representative point' : null;
     }
+    if (name.startsWith('plant-') && plants) {
+      const p = plants.byId.get(name.slice(6));
+      return p ? plantDetailHtml(p) : null;
+    }
     return null;
   };
   const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
   handler.setInputAction((mv: Cesium.ScreenSpaceEventHandler.MotionEvent) => {
     const picked = viewer.scene.pick(mv.endPosition);
-    const name: string | undefined = picked?.id?.name;
+    const raw = picked?.id;
+    const name: string | undefined = typeof raw === 'string' ? raw : raw?.name;
     const html = name ? tipHtml(name) : null;
     if (!html) { tip.hidden = true; viewer.scene.canvas.style.cursor = ''; return; }
     tip.innerHTML = html;
@@ -229,10 +247,12 @@ export function bindDesk(
   }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
   handler.setInputAction((cl: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
     const picked = viewer.scene.pick(cl.position);
-    const name: string | undefined = picked?.id?.name;
+    const raw = picked?.id;
+    const name: string | undefined = typeof raw === 'string' ? raw : raw?.name;
     if (!name) return;
     if (corridorByName.has(name)) pickCorridor(name);
     else if (name.startsWith('bus-')) pickBus(name.slice(4));
+    else if (name.startsWith('plant-') && plants) pickPlant(name.slice(6));
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
   return { updateKpi, pickCorridor, pickBus };

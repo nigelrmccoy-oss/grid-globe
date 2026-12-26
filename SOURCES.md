@@ -38,3 +38,11 @@ OSM and GEM are WGS-84. Official PRC web maps often use GCJ-02. Offsets can be t
 ## Not used
 
 Electricity Maps; any key-gated API; copying Hydro-Lines data files (start from public sources in this repo).
+
+## China power plants on the map
+
+- `data/plants-cn.json` is every OpenStreetMap `power=plant` inside the OSM China boundary (relation 270056), retrieved 2026-12-26 from a public Overpass mirror. ODbL. © OpenStreetMap contributors.
+- Types follow `plant:source`. Pumped storage is hydro with `plant:method=water-pumped-storage` or 抽水蓄能 in the name. Capacity is `plant:output:electricity` when OSM stores a number; otherwise the detail panel says the capacity is not tagged. No capacities were filled in from memory.
+- Unnamed solar and wind sites are kept so mapped desert bases that lack a name still show. They are drawn as smaller dots.
+- Province / region is Natural Earth 1:10m admin-1 (public domain). A point outside those polygons, often offshore, is labelled with the nearest province.
+- GEM GIPT remains the preferred plant source in the notes above, but it is not bundled here. WRI GPPD was not used for this layer.

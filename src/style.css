@@ -67,3 +67,15 @@ input[type="range"] { width: 14rem; }
 }
 #corridorTip[hidden] { display: none; }
 #faceplate { max-height: 70vh; overflow: auto; }
+
+#plantLegend {
+  position: absolute; z-index: 3; right: 0.75rem; bottom: 0.75rem;
+  background: var(--panel); border: 1px solid var(--line); padding: 0.45rem 0.65rem;
+  font-size: 0.75rem; line-height: 1.45; max-width: 16rem;
+}
+#plantLegend[hidden] { display: none; }
+#plantLegend .ptitle { font-weight: 650; margin-bottom: 0.15rem; }
+#plantLegend label { display: flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+#plantLegend label b { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+#plantLegend .pdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #101418; flex: none; }
+#plantLegend .sub { color: var(--muted); margin-top: 0.25rem; }

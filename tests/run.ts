@@ -122,3 +122,19 @@ check('DC flow with branch flows and energy balance', async () => {
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log('all tests passed');
+
+{
+  const fs = await import('node:fs');
+  const fc = JSON.parse(fs.readFileSync(new URL('../data/plants-cn.json', import.meta.url), 'utf8'));
+  const counts: Record<string, number> = {};
+  for (const f of fc.features) counts[f.properties.type] = (counts[f.properties.type] ?? 0) + 1;
+  for (const typ of ['hydro', 'pumped', 'nuclear', 'coal', 'gas', 'wind', 'solar', 'biomass', 'geothermal']) {
+    assert.ok((counts[typ] ?? 0) > 0, 'missing plant type ' + typ);
+  }
+  const names = fc.features.map((f: { properties: { name: string; nameZh?: string } }) => (f.properties.name + ' ' + (f.properties.nameZh ?? '')));
+  for (const needle of ['Three Gorges', 'Baihetan', 'Fengning', 'Daya Bay', 'Toketuo', 'Yangbajing Geothermal']) {
+    assert.ok(names.some((n: string) => n.includes(needle)), 'missing landmark ' + needle);
+  }
+  assert.equal(fc.source, '© OpenStreetMap contributors (ODbL)');
+  console.log('plants-cn types', counts);
+}
