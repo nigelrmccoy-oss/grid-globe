@@ -37,14 +37,21 @@ export function bindDesk(
   for (const f of corridors.features) {
     if (!f.geometry || !f.geometry.coordinates) continue;
 
-    // Handle both LineString and MultiLineString
-    const coordinates: number[][] = f.geometry.coordinates as number[][];
-    const lineParts = Array.isArray(coordinates[0]) ? coordinates : [coordinates];
+    // LineString coordinates are [lon, lat][]; MultiLineString is [lon, lat][][].
+    const geom = f.geometry as { type?: string; coordinates: unknown };
+    const raw = geom.coordinates as number[][] | number[][][];
+    const lineParts: number[][][] = geom.type === 'MultiLineString'
+      ? (raw as number[][][])
+      : [raw as number[][]];
 
     for (const part of lineParts) {
-      if (part.length < 2) continue;
-
-      const positions = Cesium.Cartesian3.fromDegreesArray(part.flat());
+      if (!Array.isArray(part) || part.length < 2) continue;
+      const flat: number[] = [];
+      for (const pt of part) {
+        if (Array.isArray(pt) && typeof pt[0] === 'number' && typeof pt[1] === 'number') flat.push(pt[0], pt[1]);
+      }
+      if (flat.length < 4) continue;
+      const positions = Cesium.Cartesian3.fromDegreesArray(flat);
       const e = viewer.entities.add({
         name: f.properties.name,
         polyline: {
@@ -94,6 +101,34 @@ export function bindDesk(
     });
   }
 
+  // Draw regional representative bus points at load so the map is not empty.
+  for (const bus of model.buses) {
+    const b2 = bus as typeof bus & { lat?: number; lon?: number };
+    if (typeof b2.lat !== 'number' || typeof b2.lon !== 'number') continue;
+    viewer.entities.add({
+      name: 'bus-' + bus.id,
+      position: Cesium.Cartesian3.fromDegrees(b2.lon, b2.lat),
+      point: {
+        pixelSize: 12,
+        color: Cesium.Color.CYAN,
+        outlineColor: Cesium.Color.WHITE,
+        outlineWidth: 2,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+      label: {
+        text: bus.id,
+        font: '13px sans-serif',
+        fillColor: Cesium.Color.WHITE,
+        outlineColor: Cesium.Color.BLACK,
+        outlineWidth: 3,
+        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+        pixelOffset: new Cesium.Cartesian2(0, -16),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+    });
+  }
+  viewer.scene.requestRender();
+
   // Pick bus
   function pickBus(id: string): void {
     const bus = model.buses.find(b => b.id === id);
@@ -104,9 +139,9 @@ export function bindDesk(
 
     // Draw bus point if coordinates are available
     const b2 = bus as typeof bus & { lat?: number; lon?: number };
-    if (typeof b2.lat === 'number' && typeof b2.lon === 'number') {
+    if (typeof b2.lat === 'number' && typeof b2.lon === 'number' && !viewer.entities.values.some(e => e.name === 'bus-' + bus.id)) {
       viewer.entities.add({
-        name: bus.id,
+        name: 'bus-' + bus.id,
         position: Cesium.Cartesian3.fromDegrees(b2.lon, b2.lat),
         point: {
           pixelSize: 10,
