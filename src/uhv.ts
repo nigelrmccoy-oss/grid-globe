@@ -60,6 +60,12 @@ type UhvFeature = {
     notes?: string;
     source?: string;
     sourceUrl?: string;
+    nameZh?: string;
+    length_note?: string;
+    geometryKind?: 'osm' | 'osm+estimate' | 'estimate';
+    geometrySource?: string;
+    estimateGeometry?: { type: string; coordinates: number[][][] } | null;
+    estimateNote?: string;
   };
   geometry: GeoJsonObject | null;
 };
@@ -74,7 +80,8 @@ export type UhvFc = {
  * Load UHV corridors from JSON
  */
 export async function loadCorridors(): Promise<UhvFc> {
-  const resp = await fetch('/data/uhv-corridors.json');
+  const resp = await fetch('./data/uhv-corridors.json');
+  if (!resp.ok) throw new Error('Failed to load uhv-corridors.json (' + resp.status + ')');
   return resp.json() as Promise<UhvFc>;
 }
 

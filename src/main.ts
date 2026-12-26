@@ -28,6 +28,9 @@ const viewer = new Cesium.Viewer('cesiumContainer', {
   baseLayer: new Cesium.ImageryLayer(osm),
   terrainProvider: new Cesium.EllipsoidTerrainProvider(),
   requestRenderMode: true,
+  navigationHelpButton: false,
+  selectionIndicator: false,
+  infoBox: false,
 });
 viewer.camera.flyTo({
   destination: Cesium.Cartesian3.fromDegrees(104.0, 35.0, 4_800_000),
