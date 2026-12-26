@@ -2,7 +2,8 @@
 import type { GridModel } from './flow';
 
 export async function loadModel(): Promise<GridModel> {
-  const resp = await fetch('/data/grid_model.json');
+  const resp = await fetch('./data/grid_model.json');
+  if (!resp.ok) throw new Error(`Failed to load grid_model.json (${resp.status})`);
   return resp.json() as Promise<GridModel>;
 }
 

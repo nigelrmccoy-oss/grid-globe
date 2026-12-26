@@ -27,6 +27,12 @@ function cesiumPublic(): Plugin {
       if (!fs.existsSync(from)) continue;
       fs.cpSync(from, path.join(dest, dir), { recursive: true });
     }
+    const dataSrc = path.join(root, 'data');
+    const dataDest = path.join(root, 'public/data');
+    if (fs.existsSync(dataSrc)) {
+      fs.mkdirSync(dataDest, { recursive: true });
+      fs.cpSync(dataSrc, dataDest, { recursive: true });
+    }
   };
   return { name: 'copy-cesium-assets', buildStart: copy, configureServer: copy };
 }
