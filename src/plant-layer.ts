@@ -58,7 +58,10 @@ export type PlantLayer = {
   counts: Record<string, number>;
   setMaster: (on: boolean) => void;
   setType: (type: string, on: boolean) => void;
+  setMajorOnly: (on: boolean) => void;
+  setHideUnnamed: (on: boolean) => void;
   shownCount: () => number;
+  all: PlantProps[];
 };
 
 function esc(s: string): string {
@@ -79,9 +82,11 @@ export function drawPlants(viewer: Cesium.Viewer, fc: PlantsFc): PlantLayer {
   const points = viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
   const byId = new Map<string, PlantProps>();
   const counts: Record<string, number> = {};
-  const prims: Array<{ prim: Cesium.PointPrimitive; type: string }> = [];
+  const prims: Array<{ prim: Cesium.PointPrimitive; type: string; plant: PlantProps }> = [];
   const typeOn = new Map<string, boolean>();
   let master = true;
+  let majorOnly = false;
+  let hideUnnamed = false;
 
   for (const f of fc.features) {
     const p = f.properties;
@@ -100,12 +105,22 @@ export function drawPlants(viewer: Cesium.Viewer, fc: PlantsFc): PlantLayer {
       disableDepthTestDistance: Number.POSITIVE_INFINITY,
       id: 'plant-' + p.id,
     });
-    prims.push({ prim, type: p.type });
+    prims.push({ prim, type: p.type, plant: p });
   }
+
+  const passesFilters = (plant: PlantProps) => {
+    if (majorOnly && !(plant.capMw != null && plant.capMw >= 500)) return false;
+    if (hideUnnamed && !plant.named) return false;
+    return true;
+  };
 
   const apply = () => {
     points.show = master;
-    for (const row of prims) row.prim.show = master && (typeOn.get(row.type) ?? true);
+    for (const row of prims) {
+      row.prim.show = master && (typeOn.get(row.type) ?? true) && passesFilters(row.plant);
+    }
+    const shown = panel.querySelector('#plantShown');
+    if (shown) shown.textContent = prims.filter(r => r.prim.show).length.toLocaleString('en-US');
     viewer.scene.requestRender();
   };
 
@@ -116,15 +131,23 @@ export function drawPlants(viewer: Cesium.Viewer, fc: PlantsFc): PlantLayer {
     s.label + ' <b>' + (counts[s.type] ?? 0).toLocaleString('en-US') + '</b></label>'
   ).join('');
   panel.innerHTML = '<div class="ptitle">Power plants <b id="plantShown">' + fc.features.length.toLocaleString('en-US') + '</b></div>' + rows +
-    '<div class="sub">Small dots are unnamed OSM sites with no capacity tag. Hover or click a plant for name, type, MW and province.</div>';
+    '<label class="pfilter"><input type="checkbox" id="plantMajorOnly"> Major plants only (≥500 MW)</label>' +
+    '<label class="pfilter"><input type="checkbox" id="plantHideUnnamed"> Hide unnamed sites</label>' +
+    '<div class="sub">All ' + fc.features.length.toLocaleString('en-US') + ' sites stay in the dataset. These filters only change what is drawn. Small dots are unnamed OSM sites with no capacity tag. Hover or click a plant for name, type, MW and province.</div>';
   viewer.container.appendChild(panel);
   panel.querySelectorAll<HTMLInputElement>('input[data-plant-type]').forEach(box => {
     box.addEventListener('change', () => {
       typeOn.set(box.dataset.plantType!, box.checked);
       apply();
-      const shown = panel.querySelector('#plantShown');
-      if (shown) shown.textContent = String(prims.filter(r => r.prim.show).length.toLocaleString('en-US'));
     });
+  });
+  panel.querySelector<HTMLInputElement>('#plantMajorOnly')!.addEventListener('change', (ev) => {
+    majorOnly = (ev.target as HTMLInputElement).checked;
+    apply();
+  });
+  panel.querySelector<HTMLInputElement>('#plantHideUnnamed')!.addEventListener('change', (ev) => {
+    hideUnnamed = (ev.target as HTMLInputElement).checked;
+    apply();
   });
 
   viewer.scene.requestRender();
@@ -133,6 +156,19 @@ export function drawPlants(viewer: Cesium.Viewer, fc: PlantsFc): PlantLayer {
     counts,
     setMaster(on: boolean) { master = on; panel.hidden = !on; apply(); },
     setType(type: string, on: boolean) { typeOn.set(type, on); apply(); },
+    setMajorOnly(on: boolean) {
+      majorOnly = on;
+      const box = panel.querySelector<HTMLInputElement>('#plantMajorOnly');
+      if (box) box.checked = on;
+      apply();
+    },
+    setHideUnnamed(on: boolean) {
+      hideUnnamed = on;
+      const box = panel.querySelector<HTMLInputElement>('#plantHideUnnamed');
+      if (box) box.checked = on;
+      apply();
+    },
     shownCount() { return prims.filter(r => r.prim.show).length; },
+    all: prims.map(r => r.plant),
   };
 }

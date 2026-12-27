@@ -138,3 +138,26 @@ console.log('all tests passed');
   assert.equal(fc.source, '© OpenStreetMap contributors (ODbL)');
   console.log('plants-cn types', counts);
 }
+
+{
+  const fs = await import('node:fs');
+  const fc = JSON.parse(fs.readFileSync(new URL('../data/plants-cn.json', import.meta.url), 'utf8'));
+  const del = fc.features.find((f: { properties: { name: string } }) => f.properties.name === 'Delingha Solar Park');
+  if (!del) { console.error('FAIL Delingha Solar Park missing'); process.exit(1); }
+  const lat = del.properties.lat;
+  const lon = del.properties.lon;
+  const glat = del.geometry.coordinates[1];
+  if (!(lat > 37.2 && lat < 37.5 && lon > 97.2 && lon < 97.5 && Math.abs(glat - lat) < 1e-6)) {
+    console.error('FAIL Delingha coordinate', lat, lon, del.geometry.coordinates);
+    process.exit(1);
+  }
+  console.log('ok Delingha Solar Park near 37.37N 97.37E', lat, lon);
+  if (fc.features.length !== 19036) { console.error('FAIL plant count', fc.features.length); process.exit(1); }
+  console.log('ok plant count', fc.features.length);
+  const uhv = JSON.parse(fs.readFileSync(new URL('../data/uhv-corridors.json', import.meta.url), 'utf8'));
+  if (uhv.features.length !== 45) { console.error('FAIL corridor count', uhv.features.length); process.exit(1); }
+  console.log('ok corridor count', uhv.features.length);
+  const model = JSON.parse(fs.readFileSync(new URL('../data/grid_model.json', import.meta.url), 'utf8'));
+  if (model.buses.length !== 8) { console.error('FAIL bus count', model.buses.length); process.exit(1); }
+  console.log('ok bus count', model.buses.length);
+}

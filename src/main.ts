@@ -7,9 +7,13 @@ import { loadModel } from './model.ts';
 import { loadDispatch } from './dispatch.ts';
 import { loadCorridors } from './uhv.ts';
 import { drawPlants, loadPlants } from './plant-layer.ts';
+import { mountHelp } from './help.ts';
+import { bindSearch } from './search.ts';
+import { bindPulses } from './pulses.ts';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
 const cache = bindCache('grid-globe-map');
+mountHelp();
 
 // Why Cesium: this is a globe-scale transmission map (China UHV corridors,
 // imagery, vector overlays, a GCJ-02 vs WGS-84 warning). That matches Hydro-Lines'
@@ -51,6 +55,8 @@ void (async () => {
   const plantLayer = drawPlants(viewer, plants);
   const desk = bindDesk(viewer, model, dispatch, corridors, plantLayer);
   desk.updateKpi();
+  const pulses = bindPulses(viewer, corridors);
+  bindSearch(viewer, corridors, plantLayer.all, (name) => desk.pickCorridor(name), (id) => desk.pickPlant(id));
 
   // Bind overlay toggles
   bindOverlayToggles(opt, (id, on) => {
@@ -62,6 +68,7 @@ void (async () => {
       switch (id) {
         case 'corridors':
           shouldShow = corridors.features.some(f => f.properties.name === entity.name);
+          pulses.setCorridorsVisible(on);
           break;
         case 'buses':
           shouldShow = entity.name.startsWith('bus-');

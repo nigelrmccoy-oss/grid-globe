@@ -4,6 +4,7 @@ import type { GridModel } from '../flow';
 import type { Dispatch } from '../dispatch';
 import type { UhvFc } from '../uhv';
 import { plantDetailHtml, type PlantLayer } from '../plant-layer.ts';
+import { REGION_PROVINCES, mixHtml, provinceList } from '../mix.ts';
 
 type Faceplate = {
   type: 'corridor' | 'bus';
@@ -21,6 +22,7 @@ export function bindDesk(
   updateKpi: () => void;
   pickCorridor: (id: string) => void;
   pickBus: (id: string) => void;
+  pickPlant: (id: string) => void;
 } {
   // KPI elements
   const kpiUhv = document.querySelector<HTMLSpanElement>('#kpiUhv')!;
@@ -182,11 +184,18 @@ export function bindDesk(
       viewer.scene.requestRender();
     }
 
+    const provinces = REGION_PROVINCES[bus.id] ?? [];
+    const city = (bus as typeof bus & { representativeCity?: string }).representativeCity ?? '';
+    const mix = plants && provinces.length
+      ? mixHtml(bus.id + ' regional generation mix', provinces, plants.all, 'ESTIMATE regional grouping of OSM plant sites and tagged capacity. Not metered generation, and not a substation measurement.')
+      : '';
     faceplate.innerHTML = `
       <h3>Bus ${bus.id}</h3>
       <div>P: ${bus.pMw} MW</div>
       <div>Angle: ${angles[bus.id]?.toFixed(2) || '0'}°</div>
       ${flows.find(f => f.from === bus.id || f.to === bus.id)?.overLimit ? '<div><strong>OVERLOAD</strong></div>' : ''}
+      ${city ? `<div>Representative city: ${city} · ESTIMATE regional point</div>` : ''}
+      ${mix}
       <button id="closeFaceplate">Close</button>
     `;
 
@@ -255,5 +264,30 @@ export function bindDesk(
     else if (name.startsWith('plant-') && plants) pickPlant(name.slice(6));
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
-  return { updateKpi, pickCorridor, pickBus };
+  function showProvince(province: string): void {
+    if (!plants) return;
+    faceplate.innerHTML = mixHtml(province + ' generation mix', [province], plants.all, 'Province summary from OSM plant sites and tagged capacity. Not metered generation.') + '<button id="closeFaceplate">Close</button>';
+    faceplate.hidden = false;
+    document.querySelector('#closeFaceplate')!.addEventListener('click', () => {
+      faceplate.hidden = true;
+    });
+  }
+
+  if (plants && !document.getElementById('provinceSummary')) {
+    const hud = document.querySelector('#hud');
+    if (hud) {
+      const box = document.createElement('label');
+      box.id = 'provinceSummary';
+      box.innerHTML = '<span>Province summary</span><select id="provinceSelect"><option value="">Choose a province</option>' +
+        provinceList(plants.all).map(name => '<option value="' + name.replace(/"/g, '') + '">' + name + '</option>').join('') +
+        '</select>';
+      hud.appendChild(box);
+      box.querySelector('select')!.addEventListener('change', (ev) => {
+        const value = (ev.target as HTMLSelectElement).value;
+        if (value) showProvince(value);
+      });
+    }
+  }
+
+  return { updateKpi, pickCorridor, pickBus, pickPlant };
 }

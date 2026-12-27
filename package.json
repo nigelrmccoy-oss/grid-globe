@@ -1,6 +1,6 @@
 {
   "name": "grid-globe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Unofficial China UHV / regional-grid globe (Vite + TypeScript + CesiumJS). New repo; not a hydro-lines fork of source. Public data, no keys.",
   "license": "MIT",
